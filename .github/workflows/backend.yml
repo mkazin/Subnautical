@@ -89,7 +89,7 @@ jobs:
       - name: Create namespace and secrets
         run: |
           # Replace JWT secret placeholder
-          sed "s/NAMESPACE_PLACEHOLDER/subnautical/g" k8s/env-namespace.yaml | sed "s/JWT_SECRET_KEY_PLACEHOLDER/${{ secrets.JWT_SECRET_KEY }}/g" > k8s/production-namespace-processed.yaml
+          cat k8s/production-namespace.yaml | sed "s/JWT_SECRET_KEY_PLACEHOLDER/${{ secrets.JWT_SECRET_KEY }}/g" > k8s/production-namespace-processed.yaml
           kubectl apply -f k8s/production-namespace-processed.yaml
           
       - name: Deploy to Production
