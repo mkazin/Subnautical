@@ -30,12 +30,12 @@ app.config['SESSION_COOKIE_DOMAIN'] = subnautical.app_domain
 
 app.static_folder = subnautical.app_config['ROOT_PATH'] + '/static'
 app.template_folder = subnautical.app_config['ROOT_PATH'].split('controller')[0] + '/view/templates'
-app.config.from_object('subnautical.config')
-app.config['MONGODB_SETTINGS'] = subnautical.config
+app.config.from_object('subnautical.db_config')
+app.config['MONGODB_SETTINGS'] = subnautical.db_config
 app.config['MONGODB_SETTINGS']['connectTimeoutMS'] = 200
 app.config['MONGODB_SETTINGS']['tlsCAFile'] = certifi.where()
 
-db = MongoEngine(app, app.config)
+db = MongoEngine(app)
 
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
 client_secrets_file = os.path.join(pathlib.Path(__file__).parent, "config", "client_secrets.json")

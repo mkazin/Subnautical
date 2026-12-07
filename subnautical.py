@@ -4,10 +4,10 @@ import os
 parser = configparser.RawConfigParser()
 parser.read('config/subnautical.conf')
 
-user = parser.get('DB', 'user')
-password = parser.get('DB', 'password')
-database = parser.get('DB', 'database')
-hostname = parser.get('DB', 'hostname')
+db_user = parser.get('DB', 'user')
+db_password = parser.get('DB', 'password')
+db_name = parser.get('DB', 'database')
+db_hostname = parser.get('DB', 'hostname')
 
 app_host = parser.get('Server', 'host')
 app_port = parser.get('Server', 'port')
@@ -19,9 +19,13 @@ GOOGLE_DISCOVERY_URL = (
     "https://accounts.google.com/.well-known/openid-configuration"
 )
 
-config = {
-    'host': f"mongodb+srv://{user}:{password}@{hostname}/{database}?retryWrites=true&w=majority",
-    # 'port': 12345
+db_config = {
+    'host': f"{db_hostname}",
+    'db': f"{db_name}",
+    'username': db_user,
+    'password': db_password,
+    'port': 27017,
+    'alias': 'default'
 }
 app_config = {
     'ROOT_PATH': os.path.dirname(os.path.abspath(__file__))
