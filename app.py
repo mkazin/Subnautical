@@ -82,6 +82,10 @@ def hello_world():
         session.clear()
         return redirect('/login')  # render_template('login.html')
 
+@app.route('/health')
+def health():
+    return "OK" 
+
 
 @app.route('/marker', methods=['PUT', 'POST'])
 @login_required
