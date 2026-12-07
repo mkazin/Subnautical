@@ -30,7 +30,7 @@ jobs:
       - name: Build Docker image
         uses: docker/build-push-action@v4
         with:
-          context: datasources
+          context: .
           file: datasources/Dockerfile
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -41,14 +41,14 @@ jobs:
           username: ${{ vars.DOCKER_USERNAME }}
           password: ${{ secrets.DOCKER_TOKEN }}
       - name: Build tests image
-        run: docker build -f datasources/Dockerfile.test -t backend-test datasources
+        run: docker build -f tests/Dockerfile.test -t tests .
       - name: Run tests
-        run: docker run --rm -e JWT_SECRET_KEY=${JWT_SECRET_KEY} backend-test
+        run: docker run --rm -e JWT_SECRET_KEY=${JWT_SECRET_KEY} tests
       - name: Push Docker image
         uses: docker/build-push-action@v4
         with:
-          context: datasources
-          file: datasources/Dockerfile
+          context: .
+          file: Dockerfile
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           push: true

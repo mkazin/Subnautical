@@ -1,0 +1,9 @@
+# syntax=docker/dockerfile:1
+FROM python:3.13-slim
+WORKDIR /app
+COPY dev_requirements.txt dev_requirements.txt
+COPY requirements.txt requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt -r dev_requirements.txt
+# Copy the entire project structure to maintain module paths
+COPY . .
+CMD ["pytest"]
