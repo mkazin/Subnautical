@@ -85,7 +85,22 @@ jobs:
           mkdir -p ~/.kube
           echo "${{ secrets.LINODE_KUBECONFIG }}" | base64 -d > ~/.kube/config
           kubectl config set-context --current --namespace=subnautical
-          
+
+      - name: Insert secrets
+        run: |
+          kubectl create secret generic db-credentials \
+          --from-literal=DB_HOST=${{ secrets.DB_HOST }} \
+          --from-literal=DB_USER=${{ secrets.DB_USER }} \
+          --from-literal=DB_PASSWORD=${{ secrets.DB_PASSWORD }} \
+          --from-literal=DB_NAME=${{ secrets.DB_NAME }} \
+          --from-literal=GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }} \
+          --from-literal=GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }} \
+          --from-literal=APP_DOMAIN=${{ secrets.APP_DOMAIN }} \
+          --from-literal=APP_PORT=${{ secrets.APP_PORT }} \
+          --from-literal=APP_HOST=${{ secrets.APP_HOST }} \
+          -n subnautical
+          --dry-run=client -o yaml | kubectl apply -f -
+
       - name: Create namespace and secrets
         run: |
           # Replace JWT secret placeholder
