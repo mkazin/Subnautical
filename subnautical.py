@@ -4,17 +4,17 @@ import os
 parser = configparser.RawConfigParser()
 parser.read('config/subnautical.conf')
 
-db_user = parser.get('DB', 'user')
-db_password = parser.get('DB', 'password')
-db_name = parser.get('DB', 'database')
-db_hostname = parser.get('DB', 'hostname')
+db_user = os.getenv('DB_USER') or parser.get('DB', 'user')
+db_password = os.getenv('DB_PASSWORD') or parser.get('DB', 'password')
+db_name = os.getenv('DB_NAME') or parser.get('DB', 'database')
+db_hostname = os.getenv('DB_HOST') or parser.get('DB', 'hostname')
 
-app_host = parser.get('Server', 'host')
-app_port = parser.get('Server', 'port')
-app_domain = parser.get('Server', 'domain')
+app_host = os.getenv('APP_HOST') or parser.get('Server', 'host')
+app_port = os.getenv('APP_PORT') or parser.get('Server', 'port')
+app_domain = os.getenv('APP_DOMAIN') or parser.get('Server', 'domain')
 
-GOOGLE_CLIENT_ID = parser.get('OAUTH', "GOOGLE_CLIENT_ID")
-GOOGLE_CLIENT_SECRET = parser.get('OAUTH', "GOOGLE_CLIENT_SECRET")
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID') or parser.get('OAUTH', "GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv('GOOGLE_CLIENT_SECRET') or parser.get('OAUTH', "GOOGLE_CLIENT_SECRET")
 GOOGLE_DISCOVERY_URL = (
     "https://accounts.google.com/.well-known/openid-configuration"
 )
