@@ -36,7 +36,6 @@ web_config = {
         "token_uri": "https://oauth2.googleapis.com/token",
         "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
         "redirect_uris": [
-            f"http://127.0.0.1:{app_port}/callback",
             f"https://{app_domain}/callback"
         ],
         "javascript_origins": [
