@@ -31,10 +31,9 @@ app.config['SESSION_COOKIE_DOMAIN'] = subnautical.app_domain
 app.static_folder = subnautical.app_config['ROOT_PATH'] + '/static'
 app.template_folder = subnautical.app_config['ROOT_PATH'].split('controller')[0] + '/view/templates'
 app.config.from_object('subnautical.db_config')
-app.config['MONGODB_SETTINGS'] = subnautical.db_config
-app.config['MONGODB_SETTINGS']['connectTimeoutMS'] = 200
-app.config['MONGODB_SETTINGS']['tlsCAFile'] = certifi.where()
-
+app.config['MONGODB_SETTINGS'] = [ subnautical.db_config ]
+app.config['MONGODB_SETTINGS'][0]['connectTimeoutMS'] = 200
+app.config['MONGODB_SETTINGS'][0]['tlsCAFile'] = certifi.where()
 db = MongoEngine(app)
 
 os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
@@ -182,7 +181,6 @@ def login():
 @app.route('/callback')
 def callback():
     flow.fetch_token(authorization_response=request.url)
-
     if not session["state"] == request.args["state"]:
         abort(500, "State does not match!  Session: " + session["state"] + " , Request: " + request.args["state"])
 
@@ -244,8 +242,7 @@ def load_player_from_db(player_id):
 
 
 with app.app_context():
-    flow = Flow.from_client_secrets_file(
-        client_secrets_file=client_secrets_file,
+    flow = Flow.from_client_config(subnautical.web_config, 
         scopes=["https://www.googleapis.com/auth/userinfo.profile",
                 "https://www.googleapis.com/auth/userinfo.email",
                 "openid"],

@@ -20,12 +20,30 @@ GOOGLE_DISCOVERY_URL = (
 )
 
 db_config = {
-    'host': f"{db_hostname}",
+    'host': f"mongodb+srv://{db_hostname}/",
     'db': f"{db_name}",
     'username': db_user,
     'password': db_password,
     'port': 27017,
     'alias': 'default'
+}
+web_config = {
+  "web": {
+        "client_id": GOOGLE_CLIENT_ID,
+        "client_secret": GOOGLE_CLIENT_SECRET,
+        "project_id": "subnauticalchart",
+        "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+        "token_uri": "https://oauth2.googleapis.com/token",
+        "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+        "redirect_uris": [
+            f"http://127.0.0.1:{app_port}/callback",
+            f"https://{app_domain}/callback"
+        ],
+        "javascript_origins": [
+            f"http://{app_domain}",
+            f"https://{app_domain}"
+        ]
+    }
 }
 app_config = {
     'ROOT_PATH': os.path.dirname(os.path.abspath(__file__))
