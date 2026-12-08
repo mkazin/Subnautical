@@ -27,6 +27,7 @@ db_config = {
     'port': 27017,
     'alias': 'default'
 }
+print(db_config)
 web_config = {
   "web": {
         "client_id": GOOGLE_CLIENT_ID,
@@ -44,6 +45,7 @@ web_config = {
         ]
     }
 }
+print(web_config)
 app_config = {
     'ROOT_PATH': os.path.dirname(os.path.abspath(__file__))
 }
