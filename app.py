@@ -25,7 +25,7 @@ from controller.user_data import UserDataController
 
 
 app = Flask(__name__)
-app.config['SERVER_NAME'] = f"{subnautical.app_domain}:{subnautical.app_port}"
+app.config['SERVER_NAME'] = f"{subnautical.app_domain}"
 app.config['SESSION_COOKIE_DOMAIN'] = subnautical.app_domain
 
 app.static_folder = subnautical.app_config['ROOT_PATH'] + '/static'
