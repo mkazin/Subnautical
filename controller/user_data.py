@@ -1,4 +1,5 @@
 from bson import ObjectId
+from bson.errors import InvalidId
 from model.map_data import Marker
 from model.player_data import PlayerData
 
@@ -33,9 +34,16 @@ class UserDataController:
 
     @staticmethod
     def find_existing_marker_with_id(current_user, marker_id):
+        if not marker_id:
+            print(f"Warning - marker_id not specified in call to find_existing_marker_with_id()")
+            return None
+
         for marker in current_user.map_data:
-            if marker.id == ObjectId(marker_id):
-                return marker
+            try:
+                if marker.id == ObjectId(marker_id):
+                    return marker
+            except InvalidId:
+                print(f"Warning - bad id on marker named {marker.name}: [{marker_id}]")
         return None
 
     @staticmethod
