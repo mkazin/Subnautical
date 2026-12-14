@@ -24,9 +24,9 @@ jobs:
         with:
           images: ${{ vars.DOCKER_USERNAME }}/subnautical
           tags: |
+            type=sha
             type=ref,event=branch
             type=ref,event=pr
-            type=sha          
       - name: Build Docker image
         uses: docker/build-push-action@v4
         with:
@@ -71,9 +71,9 @@ jobs:
         with:
           images: ${{ vars.DOCKER_USERNAME }}/subnautical
           tags: |
+            type=sha
             type=ref,event=branch
             type=ref,event=pr
-            type=sha
             
       - name: Set up kubectl
         uses: azure/setup-kubectl@v3
