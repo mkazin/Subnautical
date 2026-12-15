@@ -15,6 +15,7 @@ class UserDataController:
             profile_pic=profile_pic,
             email_verified=email_verified,
             map_data=UserDataController._init_map_data_(),
+            icon_map=UserDataController._init_icon_map(),
         )
         player.validate()
         PlayerData.save_player(player)
@@ -50,3 +51,7 @@ class UserDataController:
     def _init_map_data_():
         return [Marker(name='Lifepod', bearing=0, distance=0, depth=0, x=0, y=0,
                        marker_type_name="Lifepod", color="00FF00", id=ObjectId())]
+
+    @staticmethod
+    def _init_icon_map():
+        return {"Lifepod": "circle"}

@@ -7,13 +7,15 @@ class PlayerData(Document, UserMixin):
 
     name = StringField()
     map_data = EmbeddedDocumentListField(Marker)
+    icon_map = DictField()
     google_id = StringField(db_field="_id", required=True, primary_key=True)
     email = StringField()
     email_verified = BooleanField()
     profile_pic = StringField()
 
     meta = {
-        'collection': 'users'
+        'collection': 'users',
+        'allow_inheritance': True
     }
 
     """ Methods required by flask_login.LoginManager """

@@ -4,6 +4,7 @@ import pathlib
 import certifi
 import requests
 from mongoengine import DoesNotExist
+from bson.objectid import ObjectId
 from pip._vendor import cachecontrol
 from flask import Flask, request, jsonify, render_template, abort, url_for, redirect, session, flash
 from flask_mongoengine import MongoEngine
@@ -48,7 +49,7 @@ client = WebApplicationClient(subnautical.GOOGLE_CLIENT_ID)
 
 
 
-from bson.objectid import ObjectId
+
 def populate_marker_id(user):
     user_changed = False
     for marker in user.map_data:
@@ -59,14 +60,20 @@ def populate_marker_id(user):
 
     return user_changed
 
+def populate_icon_map(user):
+    if not hasattr(user, 'icon_map') or not user.icon_map:
+        user.icon_map = UserDataController._init_icon_map()
+        return True
+    return False
+
 def upgrade_all_users():
-    print(f"Upgrading users data...")
+    print("Upgrading users data...")
     for user in PlayerData.objects:
         print(f"Upgrading user: {user.name}")
-        if populate_marker_id(user):
+        if populate_marker_id(user) or populate_icon_map(user):
             print(f"-- Saving upgraded record for user {user.name}")
             user.save(cascade=True)
-    print(f"Upgrading complete.")
+    print("Upgrading complete.")
 
 upgrade_all_users()
 
@@ -145,7 +152,10 @@ def add_marker():
 @app.route(rule='/mapdata', methods=['GET'])
 @login_required
 def output_map_data():
-    return jsonify(Charting.get_plot_data(current_user.map_data))
+    return jsonify({
+        "iconMap": current_user.icon_map,
+        "markers": Charting.get_plot_data(current_user.map_data)
+    })
 
 
 # When querying non-map user data, use partial querying:
@@ -185,7 +195,7 @@ def callback():
         abort(500, "State does not match!  Session: " + session["state"] + " , Request: " + request.args["state"])
 
     credentials = flow.credentials
-    request_session = requests.session()
+    request_session = requests.Session()
     cached_session = cachecontrol.CacheControl(request_session)
     token_request = google.auth.transport.requests.Request(session=cached_session)
 

@@ -8,8 +8,8 @@ let svg;
 // Note: this is a primitive use of D3. Learn it better and
 // make it look good. See:
 // https://observablehq.com/@xianwu/force-directed-graph-network-graph-with-arrowheads-and-lab -->
-let min_x=-1500, max_x=1400;
-let min_y=-1350, max_y=800;
+let min_x=-100, max_x=100;
+let min_y=-100, max_y=100;
 let height=800, width=800, margin=50;
 let DEPTH_FILTER_MIN = 0
 let DEPTH_FILTER_MAX = 2000
@@ -283,7 +283,8 @@ function renderMap(mapData) {
         .attr("width", width)
         .attr("height", height);
 
-    allMarkers = mapData
+    allMarkers = mapData.markers
+    legendIcons = mapData.iconMap
 
     allMarkers.forEach(marker => {
         max_x = Math.max(max_x, marker.x + 20)
@@ -331,7 +332,7 @@ function initializeDepthSlider() {
     var sliderRange = d3
         .sliderBottom()
         .min(DEPTH_FILTER_MIN)
-        .max(DEPTH_FILTER_MAX)  // d3.max(data))
+        .max(100 + allMarkers.reduce( (acc, m) => m.depth > acc ? m.depth : acc, 0))  // d3.max(data))
         .width(300)
         .tickFormat(d3.format(',d'))
         .ticks(5)
