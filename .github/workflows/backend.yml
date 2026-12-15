@@ -98,7 +98,8 @@ jobs:
           --from-literal=APP_DOMAIN=${{ vars.APP_DOMAIN }} \
           --from-literal=APP_PORT=${{ vars.APP_PORT }} \
           --from-literal=APP_HOST=${{ vars.APP_HOST }} \
-          -n subnautical
+          -n subnautical \
+          --dry-run=server -o yaml | kubectl apply -f -
 
       - name: Create namespace and secrets
         run: |
