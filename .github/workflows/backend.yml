@@ -24,7 +24,7 @@ jobs:
         with:
           images: ${{ vars.DOCKER_USERNAME }}/subnautical
           tags: |
-            type=sha
+            type=sha,prefix={{branch}}-,priority=1001
             type=ref,event=branch
             type=ref,event=pr
       - name: Build Docker image
@@ -71,7 +71,7 @@ jobs:
         with:
           images: ${{ vars.DOCKER_USERNAME }}/subnautical
           tags: |
-            type=sha
+            type=sha,prefix={{branch}}-,priority=1001
             type=ref,event=branch
             type=ref,event=pr
             
