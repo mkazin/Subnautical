@@ -128,7 +128,7 @@ def add_marker():
             print('Adding new marker: ' + marker_name)
             new_marker = Marker(
                 bearing=heading, distance=distance, depth=depth, x=x, y=y,
-                name=marker_name, marker_type_name=marker_type_name, color=marker_color)
+                name=marker_name, marker_type_name=marker_type_name, color=marker_color, id=ObjectId())
             current_user.map_data.append(new_marker)
             current_user.save(cascade=True)
             flash("Marker added")
@@ -235,6 +235,8 @@ def load_player_from_db(player_id):
     player = None
     try:
         player = PlayerData.load_player(player_id)
+        if populate_marker_id(player):
+            player.save(cascade=True)
     except DoesNotExist:
         pass
 

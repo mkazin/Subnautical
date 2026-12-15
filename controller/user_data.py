@@ -49,4 +49,4 @@ class UserDataController:
     @staticmethod
     def _init_map_data_():
         return [Marker(name='Lifepod', bearing=0, distance=0, depth=0, x=0, y=0,
-                       marker_type_name="Lifepod", color="00FF00")]
+                       marker_type_name="Lifepod", color="00FF00", id=ObjectId())]

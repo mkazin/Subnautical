@@ -21,14 +21,7 @@ var max_depth = DEPTH_FILTER_MAX
 var yAxisLength = height - 2 * margin,
     xAxisLength = width - 2 * margin;
 
-var xScale = d3
-      .scaleLinear()
-      .domain([min_x, max_x])
-      .range([0, xAxisLength]),
-    yScale = d3
-      .scaleLinear()
-      .domain([max_y, min_y])
-      .range([0, yAxisLength]);
+var xScale, yScale
 
 function renderXAxis() {
     var xAxis = d3
@@ -292,6 +285,23 @@ function renderMap(mapData) {
 
     allMarkers = mapData
 
+    allMarkers.forEach(marker => {
+        max_x = Math.max(max_x, marker.x + 20)
+        min_x = Math.min(min_x, marker.x - 20)
+        max_y = Math.max(max_y, marker.y + 20)
+        min_y = Math.min(min_y, marker.y - 20)
+    })
+
+    xScale = d3
+      .scaleLinear()
+      .domain([min_x, max_x])
+      .range([0, xAxisLength]),
+    yScale = d3
+      .scaleLinear()
+      .domain([max_y, min_y])
+      .range([0, yAxisLength]);
+
+
     Promise.all([renderXAxis(), renderYAxis(), buildMarkerTypesSet(allMarkers)])
     Promise.resolve(renderLegend())
     Promise.resolve(renderMarkers())
@@ -320,8 +330,8 @@ function initializeDepthSlider() {
 */
     var sliderRange = d3
         .sliderBottom()
-        .min(0)
-        .max(2000)  // d3.max(data))
+        .min(DEPTH_FILTER_MIN)
+        .max(DEPTH_FILTER_MAX)  // d3.max(data))
         .width(300)
         .tickFormat(d3.format(',d'))
         .ticks(5)
