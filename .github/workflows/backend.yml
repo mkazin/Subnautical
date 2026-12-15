@@ -76,7 +76,7 @@ jobs:
             type=ref,event=pr
             
       - name: Set up kubectl
-        uses: azure/setup-kubectl@v3
+        uses: azure/setup-kubectl@v5
         with:
           version: 'latest'
           
@@ -99,7 +99,7 @@ jobs:
           --from-literal=APP_PORT=${{ vars.APP_PORT }} \
           --from-literal=APP_HOST=${{ vars.APP_HOST }} \
           -n subnautical \
-          --dry-run=server -o yaml | kubectl apply -f -
+          --dry-run=client -o yaml | kubectl apply -f -
 
       - name: Create namespace and secrets
         run: |
