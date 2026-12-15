@@ -1,15 +1,29 @@
+body {
+    background-color: #92afc4;
+
+}
+
 .header_container {
-    column-count: 2;
+    margin-left: 2%;
+    margin-right: 2%;
+    width: 96%;
     display: flex;
+    justify-content: space-between;
+}
+
+nav ul {
+    display: none;
+    list-style: none;
 }
 
 .user_container {
+    float: right;
 }
 
-#.menu {
-#    column-count: 2;
-#    display: flex;
-#}
+
+nav .menu {
+    list-style: none;
+}
 
 .profile_image {
     width: 32px;

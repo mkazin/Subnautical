@@ -92,6 +92,21 @@ def hello_world():
 def health():
     return "OK" 
 
+@app.route('/icon', methods=['PUT'])
+@login_required
+def update_icon():
+    data = request.json
+    try:
+        if current_user.icon_map[data['marker_type']] == data['icon']:
+            flash("No change")
+            return "No change"
+    except KeyError:
+        pass
+
+    current_user.icon_map[data['marker_type']] = data['icon']
+    current_user.save(cascade=True)
+    flash("Icon updated")
+    return "Icon updated"
 
 @app.route('/marker', methods=['PUT', 'POST'])
 @login_required

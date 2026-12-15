@@ -4,6 +4,8 @@ const SUBMIT_EDIT_TEXT = 'Update Marker';
 const NEW_TYPE_DROPDOWN_OPTION = 'Create New Type';
 let markerTypes = new Set();
 let svg;
+const iconFrame = document.querySelector('div.icon-frame')
+iconFrame.onclick = handleIconFrameClick
 
 // Note: this is a primitive use of D3. Learn it better and
 // make it look good. See:
@@ -15,6 +17,7 @@ let DEPTH_FILTER_MIN = 0
 let DEPTH_FILTER_MAX = 2000
 
 var allMarkers = []
+var iconMap = []
 var min_depth = DEPTH_FILTER_MIN
 var max_depth = DEPTH_FILTER_MAX
 
@@ -176,8 +179,10 @@ function renderLegend() {
 function addLegendItem(marker_type, marker_color) {
     let legendDiv = document.querySelector('.legend')
     let markerTypeDiv = document.createElement('div')
+    markerTypeDiv.classList.add('legend-item')
     legendDiv.appendChild(markerTypeDiv)
 
+    addLegendItemIcon(marker_type, markerTypeDiv)
     addLegendItemCheckbox(marker_type, markerTypeDiv)
     addLegendItemLabel(marker_type, markerTypeDiv)
 }
@@ -190,6 +195,15 @@ function addLegendItemCheckbox(marker_type, markerTypeDiv) {
     checkbox.classList.add("marker-type-checkbox")
     markerTypeDiv.appendChild(checkbox)
     checkbox.addEventListener('click', checkboxClickListener)
+}
+
+function addLegendItemIcon(marker_type, markerTypeDiv) {
+    var icon = document.createElement('i')
+    icon.classList.add('fa', `fa-${iconMap[marker_type] || "circle"}`)
+    icon.onclick = handleLegendIconClick
+    icon.style.width = '16px'
+    icon.style.fontStretch = 'condensed'
+    markerTypeDiv.appendChild(icon)
 }
 
 function handleDropdownSelection() {
@@ -218,6 +232,26 @@ function checkboxClickListener(e) {
     var checkbox = e.target
     d3.selectAll(".nodes[marker-type='" + checkbox.value + "']")
         .style("opacity", (checkbox.checked ? 1 : 0))
+}
+
+function handleLegendIconClick(e) {
+    legendItem = e.target.closest('div.legend-item')
+    markerType = legendItem.querySelector('input').value
+    oldIcon = e.target.classList[1].substr(3)
+    
+    iconFrame.oldIcon = oldIcon
+    iconFrame.markerType = markerType
+    iconFrame.style.display = 'block'
+    legendItem.appendChild(iconFrame)
+}
+
+function handleIconFrameClick(e) {
+    // Grab fontawesome icon name excluting 'fa-' prefix
+    newIcon = e.target.classList[1].substr(3)
+    submitMarkerType(iconFrame.markerType, newIcon)
+    iconMap[iconFrame.markerType] = newIcon
+    iconFrame.closest('div.legend-item').querySelector("i").classList.replace(`fa-${iconFrame.oldIcon}`, `fa-${newIcon}`)
+    iconFrame.style.display = 'none'
 }
 
 function legendSetAll(checked) {
@@ -284,7 +318,7 @@ function renderMap(mapData) {
         .attr("height", height);
 
     allMarkers = mapData.markers
-    legendIcons = mapData.iconMap
+    iconMap = mapData.iconMap
 
     allMarkers.forEach(marker => {
         max_x = Math.max(max_x, marker.x + 20)
@@ -307,6 +341,8 @@ function renderMap(mapData) {
     Promise.resolve(renderLegend())
     Promise.resolve(renderMarkers())
     populateMarkerTypeDropdowns()
+
+    initializeDepthSlider();
 }
 
 function onDepthFilterChanged(range) {
@@ -357,4 +393,13 @@ function initializeDepthSlider() {
             .join('-')
         );
 
+}
+
+
+function submitMarkerType(marker_type, icon) {
+    fetch('/icon', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({marker_type, icon})
+    })
 }

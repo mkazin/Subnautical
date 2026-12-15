@@ -1,7 +1,3 @@
-body {
-
-}
-
 .map_block {
     column-count: 2;
     display: flex;
@@ -30,6 +26,10 @@ body {
     background-color: #76b6c4;
     border: 3px solid #1da2d8;
     margin: 5px
+}
+
+.legend > .icon-frame {
+    display: none;
 }
 
 .controls {
