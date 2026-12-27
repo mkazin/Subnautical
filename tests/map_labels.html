@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Map marker label checks</title>
+<!-- Open this file directly in a browser. SVG text measurement needs a rendered document. -->
+<p id="result">Running marker label checks…</p>
+<svg></svg>
+<script src="../static/d3.v6.min.js"></script>
+<script src="../static/map.js"></script>
+<script>
+    svg = d3.select("svg").attr("width", width).attr("height", height)
+    xScale = d3.scaleLinear().range([0, xAxisLength])
+    yScale = d3.scaleLinear().range([0, yAxisLength])
+
+    function checkLabel(name, x, y, placement) {
+        renderMarker({name, x, y, depth: 0, marker_type: "Beacon"})
+        const node = svg.node().lastElementChild
+        const map = svg.node().getBoundingClientRect()
+        const circle = node.querySelector("circle").getBoundingClientRect()
+        const text = node.querySelector("text")
+        const label = text.getBoundingClientRect()
+
+        const inside = label.left >= map.left && label.right <= map.right &&
+            label.top >= map.top && label.bottom <= map.bottom
+        const placed = {
+            right: label.left >= circle.right,
+            left: label.right <= circle.left,
+            above: label.bottom <= circle.top
+        }
+        const intact = text.textContent === name && node.querySelector("title").textContent === name
+        if (!inside || !placed[placement] || !intact) {
+            document.querySelector("#result").textContent = "Failed to place " + name + " " + placement
+            throw new Error("Unexpected marker label bounds or content")
+        }
+    }
+
+    checkLabel("Western shallows", 0, 0, "right")
+    checkLabel("Lifepod", 0.5, 0.2, "right")
+    checkLabel("Eastern thermal vent entrance", 1, 0.4, "left")
+    checkLabel("A", 1, 0.6, "right")
+    checkLabel("Central station near the long underwater passage into the north-west caves", 0.5, 0.8, "above")
+    checkLabel("W".repeat(120), 0.5, 1, "above")
+    document.querySelector("#result").textContent = "All marker label checks passed"
+</script>

@@ -4,8 +4,7 @@ const SUBMIT_EDIT_TEXT = 'Update Marker';
 const NEW_TYPE_DROPDOWN_OPTION = 'Create New Type';
 let markerTypes = new Set();
 let svg;
-const iconFrame = document.querySelector('div.icon-frame')
-iconFrame.onclick = handleIconFrameClick
+let iconFrame
 
 // Note: this is a primitive use of D3. Learn it better and
 // make it look good. See:
@@ -129,26 +128,37 @@ function renderMarker(marker) {
         .on("click", onClickMarkerCircleElement)
 
     let opacity = 1.0 - Math.min(-marker.depth / 1000.0, .8);
+    const x = margin + xScale(marker.x)
+    const y = margin + yScale(marker.y)
+    const radius = 10
 
     node.append("circle")
-        .attr("transform", function() {
-            return "translate(" + margin + "," + margin + ")";
-        })
-//        .on("click", onClickMarkerCircleElement)
-        .attr("cx", xScale(marker.x))
-        .attr("cy", yScale(marker.y))
+        .attr("cx", x)
+        .attr("cy", y)
         .attr("fill", d3.rgb("#FF0000"))  // TODO: use marker-specific color instead
         .attr("opacity", opacity)
         .style("stroke", "black") //depth => depth > -1 ? "red" : undefined)
-        .attr("r", 10);
+        .attr("r", radius);
 
-    node.append("text")
-        .attr("transform", function() {
-            return "translate(" + margin + "," + margin + ")";
-        })
-        .attr("dy", yScale(marker.y) + 4)
-        .attr("dx", xScale(marker.x) + 15)
-        .text(marker.name);
+    const offset = radius + 5
+    const padding = 4
+    const label = node.append("text")
+        .attr("y", y + 4)
+        .text(marker.name)
+    const labelWidth = label.node().getComputedTextLength()
+
+    if (x + offset + labelWidth <= width - padding) {
+        label.attr("x", x + offset)
+    } else if (x - offset - labelWidth >= padding) {
+        label.attr("x", x - offset).attr("text-anchor", "end")
+    } else {
+        // Neither side has room. Use the full row above the marker.
+        label.attr("x", width / 2).attr("y", y - radius - 10).attr("text-anchor", "middle")
+        const availableWidth = width - 2 * padding
+        if (labelWidth > availableWidth) {
+            label.attr("textLength", availableWidth).attr("lengthAdjust", "spacingAndGlyphs")
+        }
+    }
 
     node.append("title")
         .text(marker.name);
@@ -164,6 +174,9 @@ function titleCase(text) {
 }
 
 function renderLegend() {
+    iconFrame = document.querySelector('div.icon-frame')
+    if (iconFrame) iconFrame.onclick = handleIconFrameClick
+
     Array.from(markerTypes).sort().forEach(marker_type => {
         addLegendItem(marker_type)
     })
@@ -200,7 +213,7 @@ function addLegendItemCheckbox(marker_type, markerTypeDiv) {
 function addLegendItemIcon(marker_type, markerTypeDiv) {
     var icon = document.createElement('i')
     icon.classList.add('fa', `fa-${iconMap[marker_type] || "circle"}`)
-    icon.onclick = handleLegendIconClick
+    if (iconFrame) icon.onclick = handleLegendIconClick
     icon.style.width = '16px'
     icon.style.fontStretch = 'condensed'
     markerTypeDiv.appendChild(icon)
